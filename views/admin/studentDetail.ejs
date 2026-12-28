@@ -1,0 +1,52 @@
+<%- include('../partials/header', { title: 'Review application' }) %>
+<a href="/admin/students"><i class="bi bi-arrow-left"></i> Back to students</a>
+<h1 class="h3 page-title my-3"><%= student.firstName %> <%= student.lastName %></h1>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">Application</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Student ID</dt><dd class="col-sm-8"><%= student.studentNumber %></dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8"><%= student.email %></dd>
+          <dt class="col-sm-4">Department</dt><dd class="col-sm-8"><%= student.departmentCode %> - <%= student.departmentName %></dd>
+          <dt class="col-sm-4">CGPA</dt><dd class="col-sm-8"><%= student.cgpa === null ? 'Not entered' : student.cgpa.toFixed(2) %></dd>
+          <dt class="col-sm-4">Interview language</dt><dd class="col-sm-8"><%= student.interviewLanguage ?? 'Not entered' %></dd>
+          <dt class="col-sm-4">Preferred sectors</dt>
+          <dd class="col-sm-8">
+            <% for (const sector of student.sectors) { %><span class="badge text-bg-light border me-1"><%= sector.name %></span><% } %>
+            <% if (student.sectors.length === 0) { %>Not selected<% } %>
+          </dd>
+          <dt class="col-sm-4">CV</dt>
+          <dd class="col-sm-8">
+            <% if (student.cvFileName) { %>
+              <a class="btn btn-sm btn-outline-danger" href="/admin/students/<%= student.id %>/cv"><i class="bi bi-file-earmark-pdf"></i> Download CV</a>
+              <small class="text-muted d-block mt-1"><%= student.cvOriginalName %>, uploaded <%= formatDate(student.cvUploadedAt) %></small>
+            <% } else { %>Not uploaded<% } %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Evaluation</div>
+      <div class="card-body">
+        <form method="post" action="/admin/students/<%= student.id %>/evaluation" novalidate>
+          <%- include('../partials/input', { name: 'evaluationScore', label: 'Evaluation score', type: 'number', isRequired: true, help: 'From 0 to 100. The matching algorithm ranks students by this score.', attributes: 'min="0" max="100" step="0.5" autofocus' }) %>
+          <div class="mb-3">
+            <label class="form-label" for="evaluationNote">Note</label>
+            <textarea class="form-control <%= formErrors.evaluationNote ? 'is-invalid' : '' %>" id="evaluationNote" name="evaluationNote" rows="3" maxlength="500"><%= values.evaluationNote ?? '' %></textarea>
+            <div class="invalid-feedback"><%= formErrors.evaluationNote %></div>
+          </div>
+          <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save score</button>
+        </form>
+        <% if (student.evaluatedAt) { %><small class="text-muted d-block mt-2">Last evaluated <%= formatDate(student.evaluatedAt) %></small><% } %>
+      </div>
+    </div>
+    <form class="mt-3 text-end" method="post" action="/admin/students/delete/<%= student.id %>" data-confirm="Delete this student, the CV and the matches?">
+      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete student</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

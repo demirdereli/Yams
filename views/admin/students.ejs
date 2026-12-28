@@ -1,0 +1,59 @@
+<%- include('../partials/header', { title: 'Students' }) %>
+<h1 class="h3 page-title mb-3">Students and Evaluation</h1>
+<div class="card mb-3">
+  <div class="card-body">
+    <form class="row g-2" method="get" action="/admin/students">
+      <div class="col-md-4"><input class="form-control" type="search" name="search" value="<%= filters.search %>" placeholder="Name, student ID or email" aria-label="Search"></div>
+      <div class="col-md-3">
+        <select class="form-select" name="departmentId" aria-label="Department">
+          <option value="">All departments</option>
+          <% for (const department of departments) { %>
+            <option value="<%= department.id %>" <%= filters.departmentId === String(department.id) ? 'selected' : '' %>><%= department.code %> - <%= department.name %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="evaluation" aria-label="Evaluation">
+          <option value="">Evaluated and waiting</option>
+          <option value="waiting" <%= filters.evaluation === 'waiting' ? 'selected' : '' %>>Waiting for evaluation</option>
+          <option value="done" <%= filters.evaluation === 'done' ? 'selected' : '' %>>Evaluated</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="/admin/students" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><%= students.length %> students</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Student ID</th><th>Name</th><th>Dept.</th><th class="text-center">CGPA</th><th>Language</th><th>Sectors</th><th class="text-center">CV</th><th class="text-center">Score</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <% for (const student of students) { %>
+          <tr>
+            <td><%= student.studentNumber %></td>
+            <td><%= student.firstName %> <%= student.lastName %><br><small class="text-muted"><%= student.email %></small></td>
+            <td><span class="badge text-bg-secondary" title="<%= student.departmentName %>"><%= student.departmentCode %></span></td>
+            <td class="text-center"><%= student.cgpa === null ? '-' : student.cgpa.toFixed(2) %></td>
+            <td><%= student.interviewLanguage ?? '-' %></td>
+            <td><% for (const sector of student.sectors) { %><span class="badge text-bg-light border me-1"><%= sector.name %></span><% } %></td>
+            <td class="text-center">
+              <% if (student.cvFileName) { %><a href="/admin/students/<%= student.id %>/cv" title="Download CV"><i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i></a>
+              <% } else { %><span class="text-muted">-</span><% } %>
+            </td>
+            <td class="text-center">
+              <% if (student.evaluationScore === null) { %><span class="badge text-bg-warning">Waiting</span>
+              <% } else { %><span class="badge text-bg-success fs-6"><%= student.evaluationScore %></span><% } %>
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary text-nowrap" href="/admin/students/<%= student.id %>"><i class="bi bi-clipboard-check"></i> Review</a></td>
+          </tr>
+        <% } %>
+        <% if (students.length === 0) { %><tr><td colspan="9" class="text-center text-muted py-4">No students found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

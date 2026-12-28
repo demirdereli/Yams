@@ -1,0 +1,40 @@
+<%- include('../partials/header', { title: 'Companies' }) %>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <h1 class="h3 page-title mb-0">Companies</h1>
+  <div class="d-flex gap-2">
+    <form class="d-flex gap-2" method="get" action="/admin/companies">
+      <input class="form-control" type="search" name="search" value="<%= search %>" placeholder="Search company or email" aria-label="Search">
+      <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+    </form>
+    <a class="btn btn-primary text-nowrap" href="/admin/companies/add"><i class="bi bi-plus-lg"></i> Add company</a>
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Company</th><th>Representative</th><th>Language</th><th>Sectors</th><th>Preferred departments</th><th class="text-center">Min CGPA</th><th class="text-center">Matched / Quota</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <% for (const company of companies) { %>
+          <tr>
+            <td class="fw-semibold"><%= company.name %></td>
+            <td><%= company.representativeName %><br><small class="text-muted"><%= company.email %></small></td>
+            <td><%= company.interviewLanguage %></td>
+            <td><% for (const sector of company.sectors) { %><span class="badge text-bg-light border me-1"><%= sector.name %></span><% } %></td>
+            <td><% for (const department of company.departments) { %><span class="badge text-bg-secondary me-1"><%= department.code %></span><% } %>
+                <% if (company.departments.length === 0) { %><span class="text-muted">Any</span><% } %></td>
+            <td class="text-center"><%= company.minCgpa === null ? '-' : company.minCgpa.toFixed(2) %></td>
+            <td class="text-center"><%= company.matchedCount %> / <%= company.quota %></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="/admin/companies/edit/<%= company.id %>"><i class="bi bi-pencil"></i> Edit</a>
+              <form class="d-inline" method="post" action="/admin/companies/delete/<%= company.id %>" data-confirm="Delete &quot;<%= company.name %>&quot;, its account and its matches?">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+        <% if (companies.length === 0) { %><tr><td colspan="8" class="text-center text-muted py-4">No companies found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

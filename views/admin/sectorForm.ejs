@@ -1,0 +1,13 @@
+<%- include('../partials/header', { title: sector ? 'Edit sector' : 'Add sector' }) %>
+<div class="card mx-auto" style="max-width: 560px">
+  <div class="card-header"><%= sector ? `Edit sector: ${sector.name}` : 'Add sector' %></div>
+  <div class="card-body">
+    <form method="post" action="/admin/sectors/<%= sector ? `edit/${sector.id}` : 'add' %>" novalidate>
+      <%- include('../partials/input', { name: 'name', label: 'Name', isRequired: true, help: 'For example Banking, Software, Defense', attributes: 'maxlength="100" autofocus' }) %>
+      <%- include('../partials/input', { name: 'description', label: 'Description', attributes: 'maxlength="255"' }) %>
+      <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+      <a class="btn btn-outline-secondary" href="/admin/sectors">Cancel</a>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

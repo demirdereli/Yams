@@ -1,0 +1,51 @@
+<%- include('../partials/header', { title: company ? 'Edit company' : 'Add company' }) %>
+<h1 class="h3 page-title mb-3"><%= company ? `Edit company: ${company.name}` : 'Add company' %></h1>
+<form method="post" action="/admin/companies/<%= company ? `edit/${company.id}` : 'add' %>" novalidate>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Company information</div>
+        <div class="card-body">
+          <%- include('../partials/input', { name: 'name', label: 'Company name', isRequired: true, attributes: 'maxlength="120" autofocus' }) %>
+          <%- include('../partials/input', { name: 'website', label: 'Website', type: 'url', help: 'Starts with https://', attributes: 'maxlength="200"' }) %>
+          <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control <%= formErrors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="4" maxlength="2000"><%= values.description ?? '' %></textarea>
+            <div class="invalid-feedback"><%= formErrors.description %></div>
+          </div>
+          <%- include('../partials/languageSelect') %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Representative account</div>
+        <div class="card-body">
+          <%- include('../partials/input', { name: 'representativeName', label: 'Representative name', isRequired: true, attributes: 'maxlength="120"' }) %>
+          <%- include('../partials/input', { name: 'email', label: 'Email (used to log in)', type: 'email', isRequired: true }) %>
+          <%- include('../partials/input', { name: 'password', label: company ? 'New password' : 'Password', type: 'password', isRequired: !company,
+                help: company ? 'Leave empty to keep the current password' : 'At least 8 characters with a letter and a number', attributes: 'minlength="8" maxlength="72" autocomplete="new-password"' }) %>
+          <%- include('../partials/input', { name: 'passwordConfirm', label: 'Password again', type: 'password', isRequired: !company, attributes: 'autocomplete="new-password"' }) %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">Interview preferences</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6"><%- include('../partials/input', { name: 'quota', label: 'Interview quota', type: 'number', isRequired: true, help: 'How many students the company will interview', attributes: 'min="0" max="200" step="1"' }) %></div>
+            <div class="col-md-6"><%- include('../partials/input', { name: 'minCgpa', label: 'Minimum CGPA (optional)', type: 'number', attributes: 'min="0" max="4" step="0.01"' }) %></div>
+          </div>
+          <%- include('../partials/checkboxes', { name: 'sectorIds', label: 'Sectors', options: sectors, help: 'Students are only matched if they selected one of these sectors.' }) %>
+          <%- include('../partials/checkboxes', { name: 'departmentIds', label: 'Preferred departments', options: departments.map((department) => ({ id: department.id, label: `${department.code} - ${department.name}` })), help: 'These departments get priority. Leave empty for no preference.' }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+    <a class="btn btn-outline-secondary" href="/admin/companies">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

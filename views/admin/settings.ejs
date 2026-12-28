@@ -1,0 +1,12 @@
+<%- include('../partials/header', { title: 'Settings' }) %>
+<div class="card mx-auto" style="max-width: 560px">
+  <div class="card-header">Program settings</div>
+  <div class="card-body">
+    <form method="post" action="/admin/settings" novalidate>
+      <%- include('../partials/input', { name: 'applicationDeadline', label: 'Application deadline', type: 'datetime-local', isRequired: true, help: 'After this moment students cannot change their profile or CV.' }) %>
+      <%- include('../partials/input', { name: 'interviewsPerStudent', label: 'Interviews per student', type: 'number', isRequired: true, help: 'The highest number of companies one student can be matched with, including manual matches.', attributes: 'min="1" max="5" step="1"' }) %>
+      <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

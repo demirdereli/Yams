@@ -1,0 +1,65 @@
+<%- include('../partials/header', { title: 'Dashboard' }) %>
+<% const statusTexts = { none: ['secondary', 'Not started'], draft: ['warning', 'Draft - waiting for your approval'], final: ['success', 'Finalized'] }; %>
+<% const [statusColor, statusText] = statusTexts[settings.matchingStatus]; %>
+<h1 class="h3 page-title mb-4">Career Center Dashboard</h1>
+
+<div class="row g-3 mb-4">
+  <% const cards = [
+    ['people', 'Students', totals.totalStudents, `${totals.evaluatedStudents} evaluated`, '/admin/students'],
+    ['building', 'Companies', totals.totalCompanies, `${totals.totalQuota} interview places`, '/admin/companies'],
+    ['person-check', 'Matched students', totals.matchedStudents, `${totals.totalInterviews} interviews`, '/admin/matching'],
+    ['hourglass-split', 'Remaining quota', totals.remainingQuota, `${totals.unmatchedStudents} students without a match`, '/admin/reports'],
+  ]; %>
+  <% for (const [icon, label, value, note, address] of cards) { %>
+    <div class="col-sm-6 col-lg-3">
+      <a class="card stat-card text-decoration-none h-100" href="<%= address %>">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted"><%= label %></div>
+            <div class="stat-value"><%= value %></div>
+            <small class="text-muted"><%= note %></small>
+          </div>
+          <i class="bi bi-<%= icon %> stat-icon"></i>
+        </div>
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Program status</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span>Application deadline</span>
+          <span><%= formatDate(settings.deadline) %>
+            <span class="badge text-bg-<%= settings.isDeadlinePassed ? 'danger' : 'success' %>"><%= settings.isDeadlinePassed ? 'Closed' : 'Open' %></span></span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span>Matching</span><span class="badge text-bg-<%= statusColor %>"><%= statusText %></span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span>Interviews per student</span><span>up to <%= settings.interviewsPerStudent %></span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span>Students with a CV</span><span><%= totals.studentsWithCv %> of <%= totals.totalStudents %></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">What to do next</div>
+      <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action" href="/admin/students?evaluation=waiting">
+          <i class="bi bi-1-circle"></i> Evaluate students
+          <span class="badge text-bg-secondary float-end"><%= totals.totalStudents - totals.evaluatedStudents %> waiting</span></a>
+        <a class="list-group-item list-group-item-action" href="/admin/matching"><i class="bi bi-2-circle"></i> Run the matching algorithm and review the suggestions</a>
+        <a class="list-group-item list-group-item-action" href="/admin/matching"><i class="bi bi-3-circle"></i> Finalize the matching</a>
+        <a class="list-group-item list-group-item-action" href="/admin/reports"><i class="bi bi-4-circle"></i> See the reports</a>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

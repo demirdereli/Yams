@@ -1,0 +1,121 @@
+<%- include('../partials/header', { title: 'Matching' }) %>
+<% const isFinal = settings.isMatchingFinal; %>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <h1 class="h3 page-title mb-0">Interview Matching
+    <span class="badge fs-6 text-bg-<%= { none: 'secondary', draft: 'warning', final: 'success' }[settings.matchingStatus] %>">
+      <%= { none: 'Not started', draft: 'Draft', final: 'Finalized' }[settings.matchingStatus] %></span>
+  </h1>
+  <div class="d-flex gap-2">
+    <% if (isFinal) { %>
+      <form method="post" action="/admin/matching/reopen" data-confirm="Reopen the matching? Students and companies will not see the results until you finalize again.">
+        <button class="btn btn-outline-warning"><i class="bi bi-unlock"></i> Reopen</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/admin/matching/run" data-confirm="Run the algorithm? All current matches, also the manual ones, will be replaced.">
+        <button class="btn btn-primary"><i class="bi bi-shuffle"></i> Run matching algorithm</button>
+      </form>
+      <form method="post" action="/admin/matching/finalize" data-confirm="Finalize the matching? Students and companies will see the results.">
+        <button class="btn btn-success" <%= totalInterviews === 0 ? 'disabled' : '' %>><i class="bi bi-check2-circle"></i> Finalize</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="alert alert-<%= isFinal ? 'success' : 'info' %>">
+  <% if (isFinal) { %>
+    The matching is finalized: <strong><%= totalInterviews %></strong> interviews for <strong><%= matchedStudentCount %></strong> students. Students and companies can see their results.
+  <% } else { %>
+    <strong><%= totalInterviews %></strong> interviews for <strong><%= matchedStudentCount %></strong> students (up to <%= settings.interviewsPerStudent %> per student).
+    These are suggestions: remove or add matches below, then finalize.
+  <% } %>
+</div>
+
+<% if (!isFinal) { %>
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-plus-circle"></i> Add a match manually</div>
+    <div class="card-body">
+      <form class="row g-2 align-items-end" method="post" action="/admin/matching/add" novalidate>
+        <div class="col-md-5">
+          <label class="form-label" for="studentId">Student</label>
+          <select class="form-select" id="studentId" name="studentId" required>
+            <option value="">Choose a student...</option>
+            <% for (const student of students) { %>
+              <option value="<%= student.id %>" <%= Number(values.studentId) === student.id ? 'selected' : '' %>>
+                <%= student.firstName %> <%= student.lastName %> (<%= student.departmentCode %>, score <%= student.evaluationScore ?? '-' %>)</option>
+            <% } %>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="companyId">Company</label>
+          <select class="form-select" id="companyId" name="companyId" required>
+            <option value="">Choose a company...</option>
+            <% for (const company of companies) { %>
+              <option value="<%= company.id %>" <%= Number(values.companyId) === company.id ? 'selected' : '' %> <%= company.remainingQuota <= 0 ? 'disabled' : '' %>>
+                <%= company.name %> (<%= company.remainingQuota %> of <%= company.quota %> places free)</option>
+            <% } %>
+          </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+      </form>
+    </div>
+  </div>
+<% } %>
+
+<div class="row g-3">
+  <% for (const company of companies) { %>
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><%= company.name %> <small class="text-muted fw-normal">&middot; <%= company.interviewLanguage %><% if (company.minCgpa !== null) { %> &middot; min CGPA <%= company.minCgpa.toFixed(2) %><% } %></small></span>
+          <span class="badge text-bg-<%= company.remainingQuota === 0 ? 'success' : 'secondary' %>"><%= company.matches.length %> / <%= company.quota %></span>
+        </div>
+        <div class="card-body py-2">
+          <small class="text-muted">Sectors: <%= company.sectors.map((sector) => sector.name).join(', ') || 'none' %>
+            &middot; Preferred: <%= company.departments.map((department) => department.code).join(', ') || 'any department' %></small>
+        </div>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <% for (const match of company.matches) { %>
+              <tr>
+                <td class="ps-3"><%= match.firstName %> <%= match.lastName %>
+                  <% if (match.source === 'manual') { %><span class="badge text-bg-info">manual</span><% } %></td>
+                <td><span class="badge text-bg-<%= match.isPreferredDepartment ? 'primary' : 'secondary' %>" title="<%= match.isPreferredDepartment ? 'Preferred department' : match.departmentName %>"><%= match.departmentCode %></span></td>
+                <td class="text-nowrap">Score <strong><%= match.evaluationScore ?? '-' %></strong></td>
+                <td class="text-end pe-3">
+                  <% if (!isFinal) { %>
+                    <form method="post" action="/admin/matching/delete/<%= match.id %>" data-confirm="Remove <%= match.firstName %> <%= match.lastName %> from <%= company.name %>?">
+                      <button class="btn btn-sm btn-outline-danger" title="Remove match"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% } %>
+            <% if (company.matches.length === 0) { %><tr><td class="ps-3 text-muted">No students matched.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Students without a match (<%= unmatchedStudents.length %>)</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead><tr><th class="ps-3">Student</th><th>Dept.</th><th>Score</th><th>Sectors</th><th>Reason</th></tr></thead>
+      <tbody>
+        <% for (const student of unmatchedStudents) { %>
+          <tr>
+            <td class="ps-3"><a href="/admin/students/<%= student.id %>"><%= student.firstName %> <%= student.lastName %></a></td>
+            <td><%= student.departmentCode %></td>
+            <td><%= student.evaluationScore ?? '-' %></td>
+            <td><%= student.sectors.map((sector) => sector.name).join(', ') || '-' %></td>
+            <td class="text-muted"><%= student.reason %></td>
+          </tr>
+        <% } %>
+        <% if (unmatchedStudents.length === 0) { %><tr><td colspan="5" class="ps-3 text-muted">Every student has at least one interview.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('../partials/header', { title: department ? 'Edit department' : 'Add department' }) %>
+<div class="card mx-auto" style="max-width: 560px">
+  <div class="card-header"><%= department ? `Edit department: ${department.name}` : 'Add department' %></div>
+  <div class="card-body">
+    <form method="post" action="/admin/departments/<%= department ? `edit/${department.id}` : 'add' %>" novalidate>
+      <%- include('../partials/input', { name: 'code', label: 'Code', isRequired: true, help: 'Short code, for example CTIS', attributes: 'maxlength="10" pattern="[A-Za-z]+" autofocus' }) %>
+      <%- include('../partials/input', { name: 'name', label: 'Name', isRequired: true, attributes: 'maxlength="100"' }) %>
+      <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+      <a class="btn btn-outline-secondary" href="/admin/departments">Cancel</a>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>
