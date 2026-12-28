@@ -83,6 +83,8 @@ export async function updatePreferences(id, { quota, minCgpa, sectorIds, departm
   });
 }
 
+
+
 export async function findByUserId(userId) {
   const [rows] = await pool.query('SELECT id FROM companies WHERE userId = ?', [userId]);
   return rows[0] ? findById(rows[0].id) : null;
