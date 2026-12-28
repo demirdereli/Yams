@@ -1,0 +1,67 @@
+<%- include('../partials/header', { title: 'My application' }) %>
+<% const isLocked = settings.isDeadlinePassed; %>
+<h1 class="h3 page-title mb-3">My Application</h1>
+<% if (isLocked) { %>
+  <div class="alert alert-warning"><i class="bi bi-lock"></i> The application deadline (<%= formatDate(settings.deadline) %>) has passed. Your profile and CV can no longer be changed.</div>
+<% } else { %>
+  <div class="alert alert-info"><i class="bi bi-clock"></i> You can change your profile and CV until <strong><%= formatDate(settings.deadline) %></strong>.</div>
+<% } %>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">Profile</div>
+      <div class="card-body">
+        <form method="post" action="/student/profile" novalidate>
+          <fieldset <%= isLocked ? 'disabled' : '' %>>
+            <div class="row">
+              <div class="col-md-6"><div class="mb-3"><label class="form-label">Student ID</label><input class="form-control" value="<%= student.studentNumber %>" disabled></div></div>
+              <div class="col-md-6"><div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="<%= student.email %>" disabled></div></div>
+              <div class="col-md-6"><%- include('../partials/input', { name: 'firstName', label: 'Name', isRequired: true, attributes: 'maxlength="60"' }) %></div>
+              <div class="col-md-6"><%- include('../partials/input', { name: 'lastName', label: 'Surname', isRequired: true, attributes: 'maxlength="60"' }) %></div>
+              <div class="col-md-12">
+                <div class="mb-3">
+                  <label class="form-label" for="departmentId">Department <span class="text-danger">*</span></label>
+                  <select class="form-select <%= formErrors.departmentId ? 'is-invalid' : '' %>" id="departmentId" name="departmentId" required>
+                    <% for (const department of departments) { %>
+                      <option value="<%= department.id %>" <%= Number(values.departmentId) === department.id ? 'selected' : '' %>><%= department.code %> - <%= department.name %></option>
+                    <% } %>
+                  </select>
+                  <div class="invalid-feedback"><%= formErrors.departmentId %></div>
+                </div>
+              </div>
+              <div class="col-md-6"><%- include('../partials/input', { name: 'cgpa', label: 'CGPA', type: 'number', isRequired: true, help: 'Between 0.00 and 4.00', attributes: 'min="0" max="4" step="0.01"' }) %></div>
+              <div class="col-md-6"><%- include('../partials/languageSelect') %></div>
+            </div>
+            <%- include('../partials/checkboxes', { name: 'sectorIds', label: 'Preferred sectors', options: sectors, maxChecked: 5, help: 'Choose 1 to 5 sectors. You can only be matched with companies in these sectors.' }) %>
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save profile</button>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Curriculum Vitae (CV)</div>
+      <div class="card-body">
+        <% if (student.cvFileName) { %>
+          <p><i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i> <strong><%= student.cvOriginalName %></strong><br>
+            <small class="text-muted">Uploaded <%= formatDate(student.cvUploadedAt) %></small></p>
+          <a class="btn btn-sm btn-outline-primary mb-3" href="/student/cv"><i class="bi bi-download"></i> Download my CV</a>
+        <% } else { %>
+          <p class="text-muted">You have not uploaded a CV yet.</p>
+        <% } %>
+        <% if (!isLocked) { %>
+          <form method="post" action="/student/cv" enctype="multipart/form-data" novalidate>
+            <label class="form-label" for="cv"><%= student.cvFileName ? 'Replace with a new file' : 'Upload your CV' %></label>
+            <input class="form-control" type="file" id="cv" name="cv" accept="application/pdf,.pdf" required>
+            <div class="invalid-feedback">Choose a PDF file.</div>
+            <div class="form-text">Only PDF files, at most 5 MB.</div>
+            <button class="btn btn-primary mt-3"><i class="bi bi-upload"></i> <%= student.cvFileName ? 'Replace CV' : 'Upload CV' %></button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

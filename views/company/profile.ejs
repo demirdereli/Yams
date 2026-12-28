@@ -1,0 +1,23 @@
+<%- include('../partials/header', { title: 'Company profile' }) %>
+<div class="card mx-auto" style="max-width: 720px">
+  <div class="card-header">Company profile</div>
+  <div class="card-body">
+    <form method="post" action="/company/profile" novalidate>
+      <%- include('../partials/input', { name: 'name', label: 'Company name', isRequired: true, attributes: 'maxlength="120"' }) %>
+      <div class="row">
+        <div class="col-md-6"><%- include('../partials/input', { name: 'representativeName', label: 'Representative name', isRequired: true, attributes: 'maxlength="120"' }) %></div>
+        <div class="col-md-6"><%- include('../partials/input', { name: 'email', label: 'Email (used to log in)', type: 'email', isRequired: true }) %></div>
+        <div class="col-md-6"><%- include('../partials/input', { name: 'website', label: 'Website', type: 'url', help: 'Starts with https://', attributes: 'maxlength="200"' }) %></div>
+        <div class="col-md-6"><%- include('../partials/languageSelect') %></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="description">Company description</label>
+        <textarea class="form-control <%= formErrors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="5" maxlength="2000"><%= values.description ?? '' %></textarea>
+        <div class="invalid-feedback"><%= formErrors.description %></div>
+        <div class="form-text">Students matched with you see this text.</div>
+      </div>
+      <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

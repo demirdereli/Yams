@@ -1,0 +1,33 @@
+<%- include('../partials/header', { title: 'Assigned students' }) %>
+<h1 class="h3 page-title mb-3">Assigned Students</h1>
+<% if (!settings.isMatchingFinal) { %>
+  <div class="alert alert-info"><i class="bi bi-hourglass-split"></i> The matching is not finalized yet. Your students appear here after the Career Center approves the matches.</div>
+<% } else { %>
+  <div class="card">
+    <div class="card-header"><%= matches.length %> of <%= company.quota %> interview places filled</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Department</th><th class="text-center">CGPA</th><th>Language</th><th class="text-end">CV</th></tr></thead>
+        <tbody>
+          <% for (const match of matches) { %>
+            <tr>
+              <td><%= match.studentNumber %></td>
+              <td class="fw-semibold"><%= match.firstName %> <%= match.lastName %></td>
+              <td><a href="mailto:<%= match.studentEmail %>"><%= match.studentEmail %></a></td>
+              <td><%= match.departmentName %> <% if (match.isPreferredDepartment) { %><span class="badge text-bg-primary">preferred</span><% } %></td>
+              <td class="text-center"><%= match.cgpa === null ? '-' : match.cgpa.toFixed(2) %></td>
+              <td><%= match.studentLanguage ?? '-' %></td>
+              <td class="text-end">
+                <% if (match.cvFileName) { %>
+                  <a class="btn btn-sm btn-outline-danger text-nowrap" href="/company/students/<%= match.studentId %>/cv"><i class="bi bi-file-earmark-pdf"></i> Download CV</a>
+                <% } else { %><span class="text-muted">No CV</span><% } %>
+              </td>
+            </tr>
+          <% } %>
+          <% if (matches.length === 0) { %><tr><td colspan="7" class="text-center text-muted py-4">No students were matched with your company.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

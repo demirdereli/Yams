@@ -1,0 +1,19 @@
+<%- include('../partials/header', { title: 'Log in' }) %>
+<div class="card auth-card">
+  <div class="card-body p-4">
+    <h1 class="h3 page-title text-center">Welcome to YAMS</h1>
+    <p class="text-center text-muted">Interview Adventure with Talent Hunters</p>
+    <form method="post" action="/login" novalidate>
+      <%- include('../partials/input', { name: 'email', label: 'Email', type: 'email', isRequired: true, attributes: 'autofocus autocomplete="username"' }) %>
+      <%- include('../partials/input', { name: 'password', label: 'Password', type: 'password', isRequired: true, attributes: 'autocomplete="current-password"' }) %>
+      <button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Log in</button>
+    </form>
+    <hr>
+    <p class="text-center mb-2">No account yet?</p>
+    <div class="d-grid gap-2 d-sm-flex justify-content-center">
+      <a class="btn btn-outline-primary" href="/register/student"><i class="bi bi-mortarboard"></i> Register as student</a>
+      <a class="btn btn-outline-primary" href="/register/company"><i class="bi bi-building"></i> Register as company</a>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

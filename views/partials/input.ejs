@@ -1,0 +1,12 @@
+<%# One form field with label, old value (sticky form) and error message.
+    Parameters: name, label, and optionally type, help, attributes, isRequired %>
+<% const inputType = locals.type ?? 'text'; %>
+<% const isSecret = inputType === 'password'; %>
+<div class="mb-3">
+  <label class="form-label" for="<%= name %>"><%= label %><% if (locals.isRequired) { %> <span class="text-danger">*</span><% } %></label>
+  <input class="form-control <%= formErrors[name] ? 'is-invalid' : '' %>" type="<%= inputType %>"
+         id="<%= name %>" name="<%= name %>" value="<%= isSecret ? '' : (values[name] ?? '') %>"
+         <%= locals.isRequired ? 'required' : '' %> <%- locals.attributes ?? '' %>>
+  <div class="invalid-feedback"><%= formErrors[name] ?? `Please check ${label.toLowerCase()}.` %></div>
+  <% if (locals.help) { %><div class="form-text"><%= help %></div><% } %>
+</div>

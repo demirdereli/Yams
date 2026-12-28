@@ -1,0 +1,20 @@
+<%- include('../partials/header', { title: 'Interview preferences' }) %>
+<% const isLocked = settings.isMatchingFinal; %>
+<div class="card mx-auto" style="max-width: 720px">
+  <div class="card-header">Interview preferences</div>
+  <div class="card-body">
+    <% if (isLocked) { %><div class="alert alert-warning"><i class="bi bi-lock"></i> The matching is finalized. Preferences can no longer be changed.</div><% } %>
+    <form method="post" action="/company/preferences" novalidate>
+      <fieldset <%= isLocked ? 'disabled' : '' %>>
+        <div class="row">
+          <div class="col-md-6"><%- include('../partials/input', { name: 'quota', label: 'Interview quota', type: 'number', isRequired: true, help: 'How many students you will interview', attributes: 'min="0" max="200" step="1"' }) %></div>
+          <div class="col-md-6"><%- include('../partials/input', { name: 'minCgpa', label: 'Minimum CGPA (optional)', type: 'number', help: 'Leave empty for no limit', attributes: 'min="0" max="4" step="0.01"' }) %></div>
+        </div>
+        <%- include('../partials/checkboxes', { name: 'sectorIds', label: 'Preferred sectors', options: sectors, help: 'You are only matched with students who selected one of these sectors.' }) %>
+        <%- include('../partials/checkboxes', { name: 'departmentIds', label: 'Preferred departments', options: departments.map((department) => ({ id: department.id, label: `${department.code} - ${department.name}` })), help: 'Students of these departments get priority. Leave empty for no preference.' }) %>
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save preferences</button>
+      </fieldset>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/header', { title: 'Student registration' }) %>
+<div class="card auth-card wide">
+  <div class="card-body p-4">
+    <h1 class="h3 page-title">Student registration</h1>
+    <p class="text-muted">Create your account, then fill in your application.</p>
+    <form method="post" action="/register/student" novalidate>
+      <div class="row">
+        <div class="col-md-6">
+          <%- include('../partials/input', { name: 'studentNumber', label: 'Student ID', isRequired: true, help: '8 digits', attributes: 'pattern="\\d{8}" maxlength="8" inputmode="numeric" autofocus' }) %>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="form-label" for="departmentId">Department <span class="text-danger">*</span></label>
+            <select class="form-select <%= formErrors.departmentId ? 'is-invalid' : '' %>" id="departmentId" name="departmentId" required>
+              <option value="">Choose...</option>
+              <% for (const department of departments) { %>
+                <option value="<%= department.id %>" <%= Number(values.departmentId) === department.id ? 'selected' : '' %>><%= department.code %> - <%= department.name %></option>
+              <% } %>
+            </select>
+            <div class="invalid-feedback"><%= formErrors.departmentId ?? 'Choose a department.' %></div>
+          </div>
+        </div>
+        <div class="col-md-6"><%- include('../partials/input', { name: 'firstName', label: 'Name', isRequired: true, attributes: 'maxlength="60"' }) %></div>
+        <div class="col-md-6"><%- include('../partials/input', { name: 'lastName', label: 'Surname', isRequired: true, attributes: 'maxlength="60"' }) %></div>
+      </div>
+      <%- include('../partials/input', { name: 'email', label: 'Bilkent email', type: 'email', isRequired: true, help: 'For example name.surname@ug.bilkent.edu.tr', attributes: 'pattern=".+@(ug\\.)?bilkent\\.edu\\.tr" autocomplete="username"' }) %>
+      <div class="row">
+        <div class="col-md-6"><%- include('../partials/input', { name: 'password', label: 'Password', type: 'password', isRequired: true, help: 'At least 8 characters with a letter and a number', attributes: 'minlength="8" maxlength="72" autocomplete="new-password"' }) %></div>
+        <div class="col-md-6"><%- include('../partials/input', { name: 'passwordConfirm', label: 'Password again', type: 'password', isRequired: true, attributes: 'autocomplete="new-password"' }) %></div>
+      </div>
+      <button class="btn btn-primary w-100">Create account</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Already registered? <a href="/login">Log in</a></p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

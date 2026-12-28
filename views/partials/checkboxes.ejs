@@ -1,0 +1,18 @@
+<%# A group of checkboxes. Parameters: name, label, options [{ id, name }], and optionally help, maxChecked %>
+<% const checkedIds = (values[name] ?? []).map(Number); %>
+<div class="mb-3" <% if (locals.maxChecked) { %>data-max-checked="<%= maxChecked %>"<% } %>>
+  <label class="form-label d-block"><%= label %>
+    <% if (locals.maxChecked) { %><span class="badge text-bg-secondary ms-1" data-checked-count></span><% } %>
+  </label>
+  <div class="checkbox-grid">
+    <% for (const option of options) { %>
+      <div class="form-check">
+        <input class="form-check-input <%= formErrors[name] ? 'is-invalid' : '' %>" type="checkbox" name="<%= name %>"
+               id="<%= name %>-<%= option.id %>" value="<%= option.id %>" <%= checkedIds.includes(option.id) ? 'checked' : '' %>>
+        <label class="form-check-label" for="<%= name %>-<%= option.id %>"><%= option.label ?? option.name %></label>
+      </div>
+    <% } %>
+  </div>
+  <% if (formErrors[name]) { %><div class="text-danger small mt-1"><%= formErrors[name] %></div><% } %>
+  <% if (locals.help) { %><div class="form-text"><%= help %></div><% } %>
+</div>

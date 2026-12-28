@@ -1,0 +1,11 @@
+<%# Interview language select. Uses values.interviewLanguage and formErrors.interviewLanguage %>
+<div class="mb-3">
+  <label class="form-label" for="interviewLanguage">Interview language <span class="text-danger">*</span></label>
+  <select class="form-select <%= formErrors.interviewLanguage ? 'is-invalid' : '' %>" id="interviewLanguage" name="interviewLanguage" required>
+    <option value="">Choose...</option>
+    <% for (const [language, text] of [['Turkish', 'Turkish'], ['English', 'English'], ['Both', 'Both (Turkish or English)']]) { %>
+      <option value="<%= language %>" <%= values.interviewLanguage === language ? 'selected' : '' %>><%= text %></option>
+    <% } %>
+  </select>
+  <div class="invalid-feedback"><%= formErrors.interviewLanguage ?? 'Choose an interview language.' %></div>
+</div>
